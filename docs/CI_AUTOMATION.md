@@ -28,8 +28,11 @@ jobs:
   tests:
     if: >-
       github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository ||
       contains(github.event.pull_request.labels.*.name, 'ok-to-test') ||
-      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)
+      github.event.pull_request.author_association == 'OWNER' ||
+      github.event.pull_request.author_association == 'MEMBER' ||
+      github.event.pull_request.author_association == 'COLLABORATOR'
 ```
 
 ## 2. Reusable DCO-2 & Commit Signature Check
