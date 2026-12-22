@@ -1,0 +1,91 @@
+name: Reusable DCO & Commit Signature Check
+
+on:
+  workflow_call:
+    inputs:
+      require_verified_signature:
+        description: "Fail the check if any commit lacks a GitHub-verified cryptographic signature (SSH/GPG/S-MIME)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  dco-and-signatures:
+    name: DCO & Signed Commits
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify DCO Signed-off-by trailers and cryptographic signatures
+        uses: actions/github-script@v7
+        env:
+          REQUIRE_SIG: ${{ inputs.require_verified_signature }}
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const prNumber = context.payload.pull_request?.number;
+            if (!prNumber) {
+              core.summary.addRaw('### DCO Check\nSkipped: not running on a pull request event.\n').write();
+              return;
+            }
+
+            const commits = await github.paginate(github.rest.pulls.listCommits, {
+              owner,
+              repo,
+              pull_number: prNumber,
+              per_page: 100,
+            });
+
+            const dcoRegex = /^Signed-off-by:\s+.+\s+<[^<>\s]+@[^<>\s]+>\s*$/im;
+            const botLogins = new Set(['dependabot[bot]', 'renovate[bot]', 'github-actions[bot]']);
+            const requireSig = process.env.REQUIRE_SIG === 'true';
+
+            const rows = [];
+            let dcoFailed = false;
+            let sigFailed = false;
+
+            for (const c of commits) {
+              const shortSha = c.sha.slice(0, 7);
+              const isMerge = (c.parents || []).length > 1;
+              const isBot = c.author && botLogins.has(c.author.login);
+              const msg = c.commit?.message || '';
+              const firstLine = msg.split('\n')[0].slice(0, 60).replace(/\|/g, '\\|');
+              const hasDCO = isMerge || isBot || dcoRegex.test(msg);
+              const verified = Boolean(c.commit?.verification?.verified) || isBot;
+              const sigReason = c.commit?.verification?.reason || 'unknown';
+
+              if (!hasDCO) dcoFailed = true;
+              if (requireSig && !verified) sigFailed = true;
+
+              rows.push(`| \`${shortSha}\` | ${firstLine} | ${hasDCO ? '✅ Pass' : '❌ Missing'} | ${verified ? '✅ Verified' : `⚠️ ${sigReason}`} |`);
+            }
+
+            const summary = [
+              '### DCO & Commit Signature Summary',
+              '',
+              '| Commit | Subject | DCO (`Signed-off-by`) | Signature |',
+              '| :--- | :--- | :--- | :--- |',
+              ...rows,
+              '',
+            ];
+            if (dcoFailed || sigFailed) {
+              summary.push('#### How to fix');
+              summary.push('```bash');
+              summary.push('# Sign off & cryptographically sign a single commit');
+              summary.push('git commit --amend -s -S --no-edit');
+              summary.push('');
+              summary.push('# Sign off all commits on your branch (add -S if signing key is configured)');
+              summary.push('git rebase --signoff origin/main');
+              summary.push('git push --force-with-lease');
+              summary.push('```');
+            }
+            await core.summary.addRaw(summary.join('\n') + '\n').write();
+
+            if (dcoFailed) {
+              core.setFailed('One or more commits are missing a valid DCO `Signed-off-by: Name <email>` trailer.');
+            } else if (sigFailed) {
+              core.setFailed('One or more commits do not have a GitHub-verified cryptographic signature.');
+            }
