@@ -22,34 +22,24 @@ that repository's README and developer documentation. Repository-specific
 instructions take precedence where they add detail, but may not weaken the
 organization-wide security requirements without an explicit maintainer decision.
 
-## 2. Required commit standards: signed commits and DCO
+## 2. Required commit standards: DCO sign-off
 
-Every commit proposed for merging must satisfy **both** requirements:
+Every commit proposed for merging must include a valid **DCO sign-off** (`Signed-off-by` trailer) identifying the contributor and attesting to the Developer Certificate of Origin.
 
-1. **Cryptographic signature:** Each commit must be signed using a GitHub-supported
-   signing method (SSH, GPG, or S/MIME) and display as **Verified** on GitHub.
-2. **DCO sign-off:** Each commit must contain a `Signed-off-by` trailer identifying
-   the contributor and attesting to the Developer Certificate of Origin.
+Cryptographic commit signatures (SSH, GPG, or S/MIME) are **optional** and not enforced by repository rulesets, though contributors are welcome to sign commits if desired.
 
-These are separate controls. A `Signed-off-by` line is not a cryptographic
-signature, and a cryptographic signature does not replace DCO sign-off.
-
-Use both flags when creating commits:
+Use `-s` when creating commits:
 
 ```bash
-git commit -s -S -m "type: describe the change"
+git commit -s -m "type: describe the change"
 ```
 
-For a multi-commit pull request, every commit must be signed and DCO-signed.
-If you need to amend a commit, preserve both requirements:
+For a multi-commit pull request, every commit must be DCO-signed.
+If you need to amend a commit, preserve the DCO trailer:
 
 ```bash
-git commit --amend -s -S
+git commit --amend -s
 ```
-
-Configure a signing key and add its public key to your GitHub account before
-submitting work. Follow GitHub's current documentation:
-[About commit signature verification](https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification).
 
 The DCO text is available at:
 [Developer Certificate of Origin, Version 1.1](https://developercertificate.org/).
@@ -59,8 +49,8 @@ statements for that commit. Use an email address associated with your Git
 identity and follow the DCO wording. Do not sign off another person's work unless
 you are authorized to make that certification.
 
-**Pull requests containing unsigned or non-DCO-signed commits are not eligible
-for merge.** Maintainers may ask you to re-sign/rebase and resubmit them.
+**Pull requests containing non-DCO-signed commits are not eligible
+for merge.** Maintainers may ask you to add sign-offs and resubmit them.
 
 ### DCO-2 validation
 
@@ -69,10 +59,6 @@ on pull requests.
 
 DCO-2 checks every commit for a valid `Signed-off-by` trailer.
 Every commit must pass this check before it is eligible for merging.
-
-DCO-2 validates DCO sign-offs; it does not verify cryptographic
-commit signatures. GitHub's signed-commit ruleset enforces that
-separate requirement.
 
 If validation fails:
 - Inspect the DCO-2 check details to identify affected commits.
@@ -92,7 +78,7 @@ For more information, see the
 5. Run the repository's documented checks locally.
 6. Review your own diff for secrets, generated files, unrelated edits, and
    accidental changes to permissions, workflows, dependencies, or release logic.
-7. Create signed, DCO-signed commits.
+7. Create DCO-signed commits (`git commit -s`).
 8. Open a pull request using the provided template.
 
 Do not commit build outputs, local environment files, credentials, generated

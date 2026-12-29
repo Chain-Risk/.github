@@ -42,8 +42,5 @@
 
 ## Required commit attestations
 
-- [ ] Every commit in this PR has a cryptographic signature that GitHub verifies.
 - [ ] Every commit in this PR includes a DCO `Signed-off-by` trailer.
 - [ ] I have read and followed CONTRIBUTING.md and the Code of Conduct.
-
-**Reminder:** Cryptographic signatures and DCO sign-offs are separate requirements.
