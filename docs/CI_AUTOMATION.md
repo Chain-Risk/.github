@@ -37,10 +37,10 @@ jobs:
 
 ## 2. Reusable DCO-2 & Commit Signature Check
 
-`.github/workflows/reusable-dco.yml` complements the CNCF DCO-2 GitHub App and GitHub signed-commit rulesets at zero cost:
+`.github/workflows/reusable-dco.yml` complements the CNCF DCO-2 GitHub App at zero cost (cryptographic commit signing is optional):
 
 ```yaml
-name: DCO & Signed Commits
+name: DCO
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -49,7 +49,7 @@ jobs:
   dco:
     uses: Chain-Risk/.github/.github/workflows/reusable-dco.yml@main
     with:
-      require_verified_signature: false # set true to fail on unsigned commits
+      require_verified_signature: false # optional; set true only if a repo explicitly enforces signed commits
 ```
 
-Every commit is tabulated in the job's **Summary** with exact remediation instructions (`git commit -s -S`, `git rebase --signoff`).
+Every commit is tabulated in the job's **Summary** with exact remediation instructions (`git commit -s`, `git rebase --signoff`).
